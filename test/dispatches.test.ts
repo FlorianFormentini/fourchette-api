@@ -37,14 +37,25 @@ test('send without drafts: 409, no number consumed', async () => {
   assert.equal((await call<Dispatch[]>(app, 'GET', '/api/dispatches')).body.length, 2)
 })
 
+test('11 dispatches read in number order', async () => {
+  const app = emptyApp()
+  await call(app, 'POST', '/api/orders', { table: 1 })
+  for (let i = 0; i < 11; i++) {
+    await call(app, 'POST', '/api/orders/1/lines', { dishId: 5, quantity: 1 })
+    await call(app, 'POST', '/api/orders/1/send')
+  }
+  const { body } = await call<Dispatch[]>(app, 'GET', '/api/dispatches')
+  assert.deepEqual(body.map((dispatch) => dispatch.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+  assert.equal(typeof body[0]?.number, 'number')
+})
+
 test('a dispatch carries its table and its line count', async () => {
   const app = emptyApp()
   const id = await orderWithLine(app, 6)
   await call(app, 'POST', `/api/orders/${id}/lines`, { dishId: 13, quantity: 2 })
   await call(app, 'POST', `/api/orders/${id}/send`)
   await call(app, 'DELETE', `/api/orders/${id}/lines/1`)
-  const { body } = await call<Dispatch[]>(app, 'GET', '/api/dispatches')
-  assert.deepEqual(body.map(({ table, orderId, lines }) => ({ table, orderId, lines })), [{ table: 6, orderId: id, lines: 2 }])
+  assert.deepEqual((await call<Dispatch[]>(app, 'GET', '/api/dispatches')).body, [{ number: 1, table: 6, orderId: id, lines: 2 }])
 })
 
 test('cancelling a sent line keeps it, as cancelled; twice has no effect', async () => {

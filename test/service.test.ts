@@ -12,6 +12,12 @@ function sentQuantity(dishId: number): number {
   return Number(row?.n)
 }
 
+test('12 dispatches, numbered 1 to 12, in order', async () => {
+  const { body } = await call<Dispatch[]>(serviceApp(), 'GET', '/api/dispatches')
+  assert.deepEqual(body.map((dispatch) => dispatch.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+  assert.deepEqual(body.map((dispatch) => dispatch.table), [6, 1, 6, 2, 7, 1, 5, 5, 2, 6, 5, 1])
+})
+
 test('tables 1 to 7 taken, table 8 free', async () => {
   const { body } = await call<Table[]>(serviceApp(), 'GET', '/api/tables')
   assert.deepEqual(body.map((table) => table.orderId), [2, 3, 6, 7, 5, 1, 4, null])

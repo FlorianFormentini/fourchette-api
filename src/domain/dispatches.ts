@@ -3,6 +3,7 @@ import { isRejection, reject } from '../rejection.ts'
 import type { Rejection } from '../rejection.ts'
 import type { Dispatch, Order } from '../types.ts'
 import { readOpenCommand, readOrder } from './orders.ts'
+import { createTicket } from './tickets.ts'
 
 type TicketRow = { number: number; table_number: number; order_id: number; lines: number }
 
@@ -13,11 +14,10 @@ export function send(db: DatabaseSync, orderId: number): { number: number; order
   let ticketNumber: number
   db.exec('BEGIN')
   try {
-    const result = db
-      .prepare('INSERT INTO dispatches (number, order_id) VALUES ((SELECT COUNT(*) + 1 FROM dispatches), ?)')
-      .run(orderId)
+    const result = db.prepare('INSERT INTO dispatches (order_id) VALUES (?)').run(orderId)
     ticketNumber = Number(result.lastInsertRowid)
     db.prepare('UPDATE lines SET dispatch = ? WHERE order_id = ? AND dispatch IS NULL').run(ticketNumber, orderId)
+    createTicket(db, ticketNumber)
     db.exec('COMMIT')
   } catch (error) {
     db.exec('ROLLBACK')

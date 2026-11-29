@@ -3,9 +3,13 @@ export type Line = {
   dish: string
   quantity: number
   note: string | null
+  struck?: boolean
+  mark?: string | null // texte court affiché à côté de la ligne
 }
 
-export type TicketStatus = 'todo' | 'in-progress' | 'ready'
+export type Banner = { level: 'alert' | 'info'; text: string }
+
+export type TicketStatus = 'todo' | 'in-progress' | 'ready' | 'served'
 
 export type Ticket = {
   id: number
@@ -13,7 +17,13 @@ export type Ticket = {
   table: number
   status: TicketStatus
   lines: Line[]
+  banner?: Banner | null
 }
 
-// GET  /api/kitchen/tickets              → Ticket[], dans l'ordre d'affichage
-// POST /api/kitchen/tickets/:id/advance  → Ticket, ou 409 { error: string }
+export type BoardLine = { dishId: number; dish: string; remaining: number; soldOut: boolean }
+
+// GET  /api/kitchen/tickets                   → Ticket[], dans l'ordre d'affichage ; jamais de ticket « served »
+// POST /api/kitchen/tickets/:id/advance       → Ticket, ou 404 / 409 { error: string }
+// POST /api/kitchen/tickets/:id/seen          → Ticket, ou 404 / 409 { error: string }
+// GET  /api/kitchen/board                     → BoardLine[]
+// POST /api/kitchen/board/:dishId/sell-out    → BoardLine[], ou 404 / 409 { error: string }

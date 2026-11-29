@@ -28,7 +28,7 @@ CREATE TABLE orders (
 );
 
 CREATE TABLE dispatches (
-  number TEXT PRIMARY KEY,
+  number INTEGER PRIMARY KEY,
   order_id INTEGER NOT NULL REFERENCES orders(id)
 );
 
@@ -41,4 +41,11 @@ CREATE TABLE lines (
   dispatch INTEGER REFERENCES dispatches(number),
   cancelled INTEGER NOT NULL DEFAULT 0,
   modified INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE tickets (
+  id INTEGER PRIMARY KEY,
+  dispatch_number INTEGER NOT NULL UNIQUE REFERENCES dispatches(number),
+  status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in-progress', 'ready', 'served')),
+  seen INTEGER NOT NULL DEFAULT 0
 );

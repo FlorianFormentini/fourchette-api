@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import type { DatabaseSync } from 'node:sqlite'
 import { openDb } from './db.ts'
+import { createMissingTickets } from './domain/tickets.ts'
 import { menuRoutes } from './routes/menu.ts'
 import { orderRoutes } from './routes/orders.ts'
 import { kitchenRoutes } from './routes/kitchen.ts'
@@ -11,11 +12,12 @@ function defaultDb(): DatabaseSync {
 }
 
 export function createApp(db: DatabaseSync = defaultDb()): Hono {
+  createMissingTickets(db)
   const app = new Hono()
   app.route('/api', menuRoutes(db))
   app.route('/api', orderRoutes(db))
   app.route('/api', dispatchRoutes(db))
-  app.route('/api', kitchenRoutes())
+  app.route('/api', kitchenRoutes(db))
   app.notFound((c) => c.json({ error: 'Route inconnue' }, 404))
   app.onError((error, c) => {
     console.error(error)
